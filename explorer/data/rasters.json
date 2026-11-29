@@ -1,0 +1,22 @@
+{
+ "bounds": [
+  97.3,
+  5.6,
+  109.5,
+  23.4
+ ],
+ "tc_thresholds": [
+  0,
+  10,
+  20,
+  30
+ ],
+ "treecover": {
+  "file": "treecover.png",
+  "cmap": "Greens",
+  "vmin": 0,
+  "vmax": 100,
+  "units": "%",
+  "source": "Tree canopy cover 2020: Hansen/UMD GFC v1.8 tree cover 2000 with 2001-2020 loss removed, 30 m; mean per 0.01 deg"
+ }
+}

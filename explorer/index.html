@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GEDI V2 vs V3</title>
+<link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/leaflet-1.9.4.js"></script>
+<script>
+/* Default map: Leaflet + canvas (works without a GPU). Add ?webgl=1 to the address to load the
+   deck.gl/MapLibre map instead; it is used only if the browser has WebGL2. */
+if (/[?&]webgl=1\b/.test(location.search)) document.write(
+  '<link rel="stylesheet" href="vendor/maplibre-gl-4.7.1.css"><script src="vendor/maplibre-gl-4.7.1.js"><\/script><script src="vendor/deck.gl-9.0.38.min.js"><\/script>');
+</script>
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div class="brand"><span class="eyebrow"><a href="../" style="color:inherit">← Workshop home</a> · Vientiane · 8 Dec 2026</span><h1>GEDI biomass: V2.1 vs V3</h1></div>
+    <div class="ctrls">
+      <label>Country
+        <select id="country">
+          <option value="LAO">Laos</option><option value="KHM">Cambodia</option>
+          <option value="THA">Thailand</option><option value="VNM">Vietnam</option><option value="ALL">All four</option>
+        </select></label>
+      <label>Layer
+        <select id="layer">
+          <option value="delta">Change V3 − V2.1 (same shots)</option>
+          <option value="v3">GEDI L4A V3 AGBD</option>
+          <option value="v2">GEDI L4A V2.1 AGBD</option>
+          <option value="fp3">GEDI L4A V3 footprints</option>
+          <option value="fp2">GEDI L4A V2.1 footprints</option>
+          <option value="fpd">Footprints: change V3 − V2.1</option>
+          <option value="tc">Tree cover 2020</option>
+          <option value="none">Boundaries only</option>
+        </select></label>
+      <label title="Optional. Keeps only GEDI shots with Hansen canopy cover at or above the threshold. Use your national forest definition.">Forest mask
+        <select id="mask">
+          <option value="0">None</option><option value="10">Tree cover ≥ 10%</option>
+          <option value="20">Tree cover ≥ 20%</option><option value="30">Tree cover ≥ 30%</option>
+        </select></label>
+      <label>Basemap
+        <select id="basemap"><option value="light">Map</option><option value="sat">Satellite</option></select></label>
+    </div>
+  </header>
+  <main id="map"></main>
+  <aside id="panel" aria-live="polite">
+    <section id="detail"></section>
+    <section id="summary"></section>
+    <section id="howto">
+      <h3>How to use</h3>
+      <ul>
+        <li>Start with the <b>Change</b> layer: blue where V3 is lower than V2.1, red where it is higher.</li>
+        <li>Click a province for its V2.1 and V3 means.</li>
+        <li>Choose a <b>footprints</b> layer and zoom in to see individual 25 m GEDI shots.</li>
+        <li id="nfiHint">Click an NFI plot (white dot): did V3 get closer to the field estimate?</li>
+        <li>The forest mask is optional. Choose the canopy-cover threshold in your national forest definition.</li>
+      </ul>
+      <p class="src">GEDI L4A V2.1 and V3 (NASA/UMD), 2019–2025, each with its own quality filter · Tree cover 2020: Hansen/UMD GFC v1.8 (2000 cover minus 2001–2020 loss) · Boundaries: geoBoundaries (CC BY 4.0) · Built <span id="built"></span></p>
+    </section>
+  </aside>
+  <div id="legend"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
