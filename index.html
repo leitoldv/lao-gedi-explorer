@@ -62,7 +62,7 @@ footer{color:var(--muted);font-size:.8rem;margin-top:28px}
   <div class="card">
     <span class="num">1 · LOOK</span>
     <h2>Map explorer</h2>
-    <p>Interactive map for Laos, Cambodia, Thailand and Vietnam: every GEDI footprint (V3, V2.1, their difference, canopy height, model stratum), 1 km grids including NASA's L4B product, and tree cover, elevation and slope. No login, runs in any browser.</p>
+    <p>Interactive map for Laos, Cambodia, Thailand and Vietnam: every GEDI footprint (V3, V2.1, their difference, canopy height, model stratum), NASA's official 1 km gridded biomass (L4B), and tree cover, elevation and slope. No login, runs in any browser.</p>
     <div class="btns"><a class="btn primary" href="explorer/">Open the explorer</a></div>
   </div>
   <div class="card">
@@ -176,7 +176,7 @@ wget -q https://leitoldv.github.io/lao-gedi-explorer/notebook/00_setup_check.ipy
     <li><b>Python</b>: <code>geopandas.read_parquet("LAO_GEDI_L4A_V3_footprints.parquet")</code>, or <code>pandas.read_parquet(...)</code> for the table only.</li>
     <li><b>R</b>: <code>arrow::read_parquet("LAO_GEDI_L4A_V3_footprints.parquet")</code>, or <code>sfarrow::st_read_parquet()</code> for an sf object.</li>
   </ul>
-  <p>The explorer's own 1 km V3 and V2.1 grids are simple means of the footprints in each cell, for display only. They are not statistical estimates of mean biomass, so they are not offered for download. For gridded estimates with standard errors, use the official <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4b-gridded-biomass-v2-1-2299-2.1">GEDI L4B</a> product, also shown in the explorer.</p>
+  <p>For gridded estimates with standard errors, use the official <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4b-gridded-biomass-v2-1-2299-2.1">GEDI L4B</a> product (V2.1, 2019–2023), also shown in the explorer.</p>
 </section>
 
 <footer>

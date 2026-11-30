@@ -1,5 +1,5 @@
 /* GEDI V2.1 vs V3 Biomass Explorer: static app, Leaflet + one 2D canvas (no GPU needed).
-   Data are pre-built by build/01 (1 km grids, stats), 02 (provinces, tree cover), 05 (models), 06 (footprints),
+   Data are pre-built by build/01 (stats), 02 (provinces, tree cover), 05 (models), 06 (footprints),
    09 (elevation, slope), 10 (GEDI L4B). If data/nfi.json is present (private build only), the Lao NFI plot layer
    and the plot comparison panel are enabled. */
 (() => {
@@ -35,15 +35,13 @@ const LAYERS = {
   fp2: {kind: 'fp', v: 'v2', title: 'Footprints: GEDI L4A V2.1 AGBD'},
   fph: {kind: 'fp', v: 'h', title: 'Footprints: canopy height RH98'},
   fpp: {kind: 'fp', v: 'p', title: 'Footprints: L4A model stratum (PFT)'},
-  g3: {kind: 'grid', title: 'GEDI L4A V3 mean AGBD, 1 km'},
-  g2: {kind: 'grid', title: 'GEDI L4A V2.1 mean AGBD, 1 km'},
   l4b: {kind: 'l4b', title: 'GEDI L4B V2.1 gridded AGBD, 1 km'},
   tc: {kind: 'raster', title: 'Tree cover 2020'}, elev: {kind: 'raster', title: 'Elevation'}, slope: {kind: 'raster', title: 'Terrain slope'},
   none: {kind: 'none', title: 'Boundaries only'}};
 const FP_ZOOM = 11, FP_MAX_TILES = 16, FP_CACHE = 48;
 
 const S = {country: 'LAO', layer: 'fpd', mask: 0, basemap: 'light', zoom: VIEWS.LAO[2],
-           g1: {}, l4b: {}, adm: {}, meta: null, rasters: null, dem: null, models: null, nfi: null, plot: null, prov: null};
+           l4b: {}, adm: {}, meta: null, rasters: null, dem: null, models: null, nfi: null, plot: null, prov: null};
 
 /* ---------- data ---------- */
 const getJSON = (f, optional) => fetch(D + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); }).catch(e => { if (optional) return null; throw e; });
@@ -58,7 +56,7 @@ Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', 
     render(); summary();
   }).catch(e => { $('summary').innerHTML = `<p class="warn">Data failed to load (${e.message}). If you opened this file directly, serve the folder instead: <code>python -m http.server</code> in the explorer folder, then open http://localhost:8000.</p>`; });
 
-/* 1 km EASE-Grid 2.0 files (our footprint means: one per country and tree-cover threshold; L4B: one per country).
+/* GEDI L4B 1 km EASE-Grid 2.0 files, one per country.
    Columns are linear in longitude; rows have latitude edges from the header. Kept as typed arrays + a cell lookup. */
 function loadBinGrid(store, key, hdrFile, pick, parse) {
   if (store[key] !== undefined) return store[key]; store[key] = null;
@@ -75,13 +73,9 @@ function loadBinGrid(store, key, hdrFile, pick, parse) {
     }); }).catch(e => console.error('grid', key, e));
   return null;
 }
-const loadG1 = (iso, t) => loadBinGrid(S.g1, iso + t, 'grid1km.json', H => H.files[iso][t], take => ({a3: take(Int16Array), a2: take(Int16Array), d10: take(Int16Array), n3: take(Uint16Array), nm: take(Uint16Array), h10: take(Int16Array)}));
 const loadL4B = iso => loadBinGrid(S.l4b, iso, 'grid_l4b.json', H => H.files[iso], take => ({mu: take(Int16Array), se: take(Int16Array), ns: take(Uint16Array)}));
 /* value of grid cell i for the current layer (null = empty) */
-function gridVal(g, i) {
-  if (S.layer === 'l4b') return g.mu[i] === g.NA ? null : g.mu[i] / 10;
-  const a = S.layer === 'g3' ? g.a3[i] : g.a2[i]; return a === g.NA ? null : a / 10;
-}
+function gridVal(g, i) { return g.mu[i] === g.NA ? null : g.mu[i] / 10; }
 
 /* ---------- footprint tiles (build/06): 0.5 deg binary tiles, fetched for the area in view ---------- */
 S.fp = {index: null, tiles: new Map(), img: {}};
@@ -124,8 +118,8 @@ function fpScene() {
 }
 /* colour of an NFI plot's nearby shots for the current layer */
 function shotFill(a3, a2) {
-  if (S.layer === 'fp3' || S.layer === 'g3') return a3 == null ? null : agbColor(a3);
-  if (S.layer === 'fp2' || S.layer === 'g2') return a2 == null ? null : agbColor(a2);
+  if (S.layer === 'fp3') return a3 == null ? null : agbColor(a3);
+  if (S.layer === 'fp2') return a2 == null ? null : agbColor(a2);
   if (S.layer === 'fpd') return a3 == null || a2 == null ? null : dColor(a3 - a2);
   return null;
 }
@@ -135,9 +129,6 @@ function render() { if (!S.meta) return; FB.draw(); legend(); }
 function tooltip({object, layer}) {
   if (!object || !layer) return null;
   const t = S.mask, id = layer.id, mk = t ? ` · tree cover ≥ ${t}%` : '';
-  if (id === 'grid') { const g = object.g, i = object.i, NA = g.NA, v = a => a === NA ? null : a / 10;
-    return {html: `<b>V3 ${fmt(v(g.a3[i]), 1)} · V2.1 ${fmt(v(g.a2[i]), 1)} Mg/ha</b> <span style="opacity:.7">(mean of footprints)</span><br>`
-      + `<span style="opacity:.7">${fmt(g.n3[i])} V3 footprints · mean RH98 ${fmt(v(g.h10[i]), 1)} m · 1 km EASE2 cell${mk}</span>`}; }
   if (id === 'l4b') { const g = object.g, i = object.i;
     return {html: `<b>GEDI L4B V2.1: ${fmt(g.mu[i] / 10, 1)} ± ${fmt(g.se[i] === g.NA ? null : g.se[i] / 10, 1)} Mg/ha</b> (mean ± SE)<br><span style="opacity:.7">${fmt(g.ns[i])} footprints · 2019–2023 · 1 km EASE2 cell · no forest mask</span>`}; }
   if (id === 'raster') { const r = object; return {html: `<b>${r.title}: ${r.val}</b>`}; }
@@ -303,7 +294,7 @@ function plotScatter() {
 function legend() {
   const L = $('legend'), L0 = LAYERS[S.layer];
   if (L0.kind === 'none') { L.hidden = true; return; } L.hidden = false;
-  const mk = S.mask && (L0.kind === 'fp' || L0.kind === 'grid') ? ` <span class="muted">(tree cover ≥ ${S.mask}%)</span>` : '';
+  const mk = S.mask && L0.kind === 'fp' ? ` <span class="muted">(tree cover ≥ ${S.mask}%)</span>` : '';
   const grad = stops => `<div class="ramp" style="background:linear-gradient(90deg,${stops.map((c, i, a) => `rgb(${c}) ${i / (a.length - 1) * 100}%`).join(',')})"></div>`;
   const zoomNote = S.zoom >= FP_ZOOM ? 'Each dot is one 25 m footprint · hover for date and values' : 'Zoomed out: one value per ~450 m pixel. Zoom in to see single footprints';
   let h = `<b>${L0.title}</b>${mk}`;
@@ -313,8 +304,7 @@ function legend() {
     else if (L0.v === 'p') h += `<div class="cats">${PFT.map(p => `<span><i class="sw" style="background:rgb(${p.c})"></i>${p.name} (${p.k})</span>`).join('')}</div><div class="muted">MODIS-based plant functional type that selects the L4A model${S.zoom < FP_ZOOM ? '; most frequent per pixel' : ''}</div>`;
     else h += `${grad(VIRIDIS)}<div class="ends"><span>0</span><span>300+ Mg/ha</span></div>`;
     h += `<div class="muted">${zoomNote}</div>`;
-  } else if (L0.kind === 'grid') h += `${grad(VIRIDIS)}<div class="ends"><span>0</span><span>300+ Mg/ha</span></div><div class="muted">Simple mean of the footprints in each 1 km EASE2 cell (display only)</div>`;
-  else if (L0.kind === 'l4b') h += `${grad(VIRIDIS)}<div class="ends"><span>0</span><span>300+ Mg/ha</span></div><div class="muted">Official NASA product: mean and standard error by hybrid inference, 2019–2023 · forest mask not applied</div>`;
+  } else if (L0.kind === 'l4b') h += `${grad(VIRIDIS)}<div class="ends"><span>0</span><span>300+ Mg/ha</span></div><div class="muted">Official NASA product: mean and standard error by hybrid inference, 2019–2023 · forest mask not applied</div>`;
   else if (S.layer === 'tc') h += `${grad(GREENS)}<div class="ends"><span>0</span><span>100 %</span></div>`;
   else if (S.dem && S.dem[S.layer]) { const R = S.dem[S.layer], P = R.palette; h += `${grad([0, 64, 128, 192, 254].map(i => P[i]))}<div class="ends"><span>${R.vmin}</span><span>${R.vmax}+ ${R.units}</span></div><div class="muted">Copernicus DEM, 30 m, averaged to ~440 m</div>`; }
   L.innerHTML = h;
@@ -385,8 +375,8 @@ function initMap() {
     ctx.save(); ctx.beginPath(); F.forEach(f => polys(f).forEach(pl => ring(ctx, pl))); ctx.clip();
     if (L0.kind === 'raster') { const R = rasterInfo(S.layer);
       if (R) { const im = loadImg(rasterImg, R.file); if (im._ok) { ctx.globalAlpha = R.opacity; drawLonLatImage(ctx, im, R.bounds, 80, N, So); ctx.globalAlpha = 1; } } }
-    if (L0.kind === 'grid' || L0.kind === 'l4b') { ctx.globalAlpha = 0.9;
-      for (const iso of isos()) { const g = L0.kind === 'l4b' ? loadL4B(iso) : loadG1(iso, S.mask); if (g) drawGrid(ctx, g, S.layer, N, So); }
+    if (L0.kind === 'l4b') { ctx.globalAlpha = 0.9;
+      for (const iso of isos()) { const g = loadL4B(iso); if (g) drawGrid(ctx, g, S.layer, N, So); }
       ctx.globalAlpha = 1; }
     const fp = fpScene(); draw.fp = fp;
     if (fp && fp.mode === 'image' && fp.img._ok) drawLonLatImage(ctx, fp.img, fp.bounds, 80, N, So);
@@ -450,8 +440,8 @@ function initMap() {
           const p = P([T.lat[i], T.lon[i]]), dd = Math.hypot(p.x - pt.x, p.y - pt.y); if (dd < bd) { bd = dd; best = i; } }
         if (best >= 0) return {object: {a3: T.a3[best], a2: T.a2[best], tc: T.tc[best], day: T.day[best], h10: T.h10[best], st: T.st[best], NA: T.NA}, layer: {id: 'fp'}}; } }
     for (const o of plotShots()) if (near(o[0], o[1], 5)) return {object: o, layer: {id: 'plot-shots'}};
-    if (inside && (L0.kind === 'grid' || L0.kind === 'l4b')) { const iso = inside.properties.iso, g = L0.kind === 'l4b' ? S.l4b[iso] : S.g1[iso + S.mask];
-      if (g) { const i = cellAt(g, lon, lat); if (i >= 0 && gridVal(g, i) != null) return {object: {g, i}, layer: {id: L0.kind === 'l4b' ? 'l4b' : 'grid'}, prov: inside}; } }
+    if (inside && L0.kind === 'l4b') { const g = S.l4b[inside.properties.iso];
+      if (g) { const i = cellAt(g, lon, lat); if (i >= 0 && gridVal(g, i) != null) return {object: {g, i}, layer: {id: 'l4b'}, prov: inside}; } }
     if (inside && L0.kind === 'raster' && S.layer !== 'tc') { const v = rasterValue(S.layer, lon, lat);
       if (v != null) return {object: {title: L0.title, val: `${fmt(v, 0)} ${S.dem[S.layer].units}${S.layer === 'slope' ? ' (mean of 30 m pixels)' : ''}`}, layer: {id: 'raster'}, prov: inside}; }
     if (inside) return {object: inside, layer: {id: 'adm1'}};
