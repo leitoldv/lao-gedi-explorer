@@ -7,7 +7,7 @@ const D = 'data/';
 const NAMES = {LAO: 'Laos', KHM: 'Cambodia', THA: 'Thailand', VNM: 'Vietnam', ALL: 'All four countries'};
 const ISOS = ['LAO', 'KHM', 'THA', 'VNM'];
 const VIEWS = {LAO: [18.2, 103.8, 6.6], KHM: [12.6, 104.9, 7.3], THA: [13.2, 101.0, 6], VNM: [16.0, 106.3, 6], ALL: [14.6, 103.4, 5.6]}; // lat, lon, Leaflet zoom
-const STRATUM_LABEL = {EBT_SAs: 'Evergreen broadleaf', DBT_SAs: 'Deciduous broadleaf', GSW_SAs: 'Grass / shrub / woodland', ENT_SAs: 'Evergreen needleleaf'};
+const STRATUM_LABEL = {EBT_SAs: 'Evergreen broadleaf (EBT)', DBT_SAs: 'Deciduous broadleaf (DBT)', GSW_SAs: 'Grass / shrub / woodland (GSW)', ENT_SAs: 'Evergreen needleleaf (ENT)'};
 const PFT = [{code: 0, k: 'EBT', name: 'Evergreen broadleaf', c: [27, 120, 55]}, {code: 1, k: 'DBT', name: 'Deciduous broadleaf', c: [217, 143, 43]},
              {code: 2, k: 'GSW', name: 'Grass / shrub / woodland', c: [230, 210, 110]}, {code: 3, k: 'ENT', name: 'Evergreen needleleaf', c: [94, 79, 162]}];
 const PFT_BY = Object.fromEntries(PFT.map(p => [p.code, p]));
@@ -136,7 +136,7 @@ function tooltip({object, layer}) {
     return {html: `<b>V3 ${fmt(o[2], 1)} · V2.1 ${fmt(o[3], 1)} Mg/ha</b>${o[2] != null && o[3] != null ? ` (difference ${sgn(o[2] - o[3], 1)})` : ''}<br>RH98 ${fmt(o[4], 1)} m · ${fmt(o[6])} m from plot · tree cover ${fmt(o[5])}%`}; }
   if (id === 'fp') { const o = object, NA = o.NA, a3 = o.a3 === NA ? null : o.a3 / 10, a2 = o.a2 === NA ? null : o.a2 / 10, p = PFT_BY[o.st];
     return {html: `<b>V3 ${fmt(a3, 1)} · V2.1 ${fmt(a2, 1)} Mg/ha</b>${a3 != null && a2 != null ? ` (difference ${sgn(a3 - a2, 1)})` : ''}<br>`
-      + `${day2date(o.day)} · RH98 ${fmt(o.h10 === NA ? null : o.h10 / 10, 1)} m · ${p ? p.name + ' model' : 'other model'}<br><span style="opacity:.7">one 25 m footprint · tree cover ${o.tc}%</span>`}; }
+      + `${day2date(o.day)} · RH98 ${fmt(o.h10 === NA ? null : o.h10 / 10, 1)} m · ${p ? `${p.name} (${p.k}) model` : 'other model'}<br><span style="opacity:.7">one 25 m footprint · tree cover ${o.tc}%</span>`}; }
   if (id === 'nfi') return {html: `<b>NFI plot ${object.plot_id}</b> · ${object.province}<br>Field AGB ${fmt(object.agb_plot, 1)} Mg/ha · ${object.dominant_lc}`};
   if (id === 'adm1') { const p = object.properties; return {html: `<b>${p.name}</b><br>V2.1 ${fmt(p['v2_agbd_' + t], 1)} · V3 ${fmt(p['v3_agbd_' + t], 1)} Mg/ha<br>same footprints: difference ${sgn(p['m_pct_' + t], 1, '%')}`}; }
   return null;
@@ -164,9 +164,11 @@ function summary() {
   let html = `<h2>${NAMES[S.country]}: how different are V2.1 and V3?</h2><p class="muted">${maskTxt}</p>`;
   if (isos.length === 1) {
     const r = countryStats(isos[0]);
-    html += `<div class="kv"><span>Footprints: V2.1 / V3 / in both</span><span>${fmt(r.n2)} / ${fmt(r.n3)} / ${fmt(r.nm)}</span>
-      <span>Mean AGBD, all footprints: V2.1 / V3</span><span>${fmt(r.v2, 1)} / ${fmt(r.v3, 1)}</span>
-      <span>Same footprints: V3 − V2.1</span><span>${sgn(r.all.delta, 1)} Mg/ha (${sgn(r.all.pct, 1, '%')})</span></div>`;
+    html += `<table class="tbl stat"><thead><tr><th></th><th>V2.1</th><th>V3</th></tr></thead><tbody>
+      <tr><td>Footprints</td><td>${fmt(r.n2)}</td><td>${fmt(r.n3)}</td></tr>
+      <tr><td>Mean AGBD, all footprints (Mg/ha)</td><td>${fmt(r.v2, 1)}</td><td>${fmt(r.v3, 1)}</td></tr></tbody></table>
+      <div class="kv"><span>Footprints in both versions</span><span>${fmt(r.nm)}</span>
+      <span>Difference on the same footprints (V3 − V2.1)</span><span>${sgn(r.all.delta, 1)} Mg/ha (${sgn(r.all.pct, 1, '%')})</span></div>`;
     html += `<h3>Difference by biomass class (same footprints)</h3>${classChart(r.c.by_class[t])}`;
     html += `<p class="muted" style="font-size:.78rem">Classes by V2.1 AGBD. A footprint in both versions has the same canopy-height (RH) metrics, so these differences come only from the refitted L4A models.</p>`;
     html += stratumTable(r.c.by_stratum);
@@ -174,7 +176,7 @@ function summary() {
     html += isos.map(i => { const r = countryStats(i); return `<h3>${NAMES[i]} <span class="muted" style="font-weight:400">· same footprints ${sgn(r.all.pct, 1, '%')}</span></h3>${classChart(r.c.by_class[t], true)}`; }).join('');
     html += `<p class="muted" style="font-size:.78rem">Same footprints in both versions, by V2.1 AGBD class.</p>`;
   }
-  if (S.models) html += `<h3>Why: the evergreen broadleaf model</h3>${curveChart()}`;
+  if (S.models) html += `<h3>Why: the evergreen broadleaf (EBT) model</h3>${curveChart()}`;
   html += `<h3>Provinces: V2.1 vs V3 (all footprints)</h3>${provScatter(isos)}`;
   $('summary').innerHTML = html;
 }

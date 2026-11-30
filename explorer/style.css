@@ -28,8 +28,14 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #detail:not(:empty){padding-bottom:14px;border-bottom:2px solid var(--line)}
 #panel h3{font:600 .9rem var(--f-display);margin:0 0 6px}
 #panel p{margin:4px 0}
-.kv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:.86rem;margin:8px 0}
-.kv span:nth-child(even){font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.kv{display:grid;grid-template-columns:1fr auto;column-gap:16px;font-size:.86rem;margin:8px 0;border-top:1px solid var(--line)}
+.kv span{padding:6px 0;border-bottom:1px solid var(--line);line-height:1.35}
+.kv span:nth-child(even){font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
+.tbl.stat{margin:8px 0 2px;font-size:.86rem}
+.tbl.stat th:not(:first-child),.tbl.stat td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl.stat td:not(:first-child){font-weight:600}
+.tbl.stat td,.tbl.stat th{padding:6px 4px}
+.tbl.stat td:not(:first-child),.tbl.stat th:not(:first-child){padding-left:18px}
 .muted{color:var(--muted)}
 .src{font-size:.74rem;color:var(--muted);margin-top:10px}
 #howto ul{padding-left:1.1em;margin:4px 0;font-size:.86rem}
