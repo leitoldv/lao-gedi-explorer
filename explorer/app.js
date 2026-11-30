@@ -3,7 +3,8 @@
    09 (elevation, slope), 10 (GEDI L4B). If data/nfi.json is present (private build only), the Lao NFI plot layer
    and the plot comparison panel are enabled. */
 (() => {
-const D = 'data/';
+const D = window.EXPLORER_DATA || 'data/';   // the NFI lite package points this at the public site
+const D_NFI = 'data/';                           // nfi.json is always local (private builds only)
 const NAMES = {LAO: 'Laos', KHM: 'Cambodia', THA: 'Thailand', VNM: 'Vietnam', ALL: 'All four countries'};
 const ISOS = ['LAO', 'KHM', 'THA', 'VNM'];
 const VIEWS = {LAO: [18.2, 103.8, 6.6], KHM: [12.6, 104.9, 7.3], THA: [13.2, 101.0, 6], VNM: [16.0, 106.3, 6], ALL: [14.6, 103.4, 5.6]}; // lat, lon, Leaflet zoom
@@ -46,7 +47,7 @@ const S = {country: 'LAO', layer: 'fpd', mask: 0, basemap: 'light', zoom: VIEWS.
 /* ---------- data ---------- */
 const getJSON = (f, optional) => fetch(D + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); }).catch(e => { if (optional) return null; throw e; });
 const FB = initMap();
-Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', true), getJSON('models.json', true), ...ISOS.map(i => getJSON(`adm1_${i}.geojson`)), getJSON('nfi.json', true)])
+Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', true), getJSON('models.json', true), ...ISOS.map(i => getJSON(`adm1_${i}.geojson`)), fetch(D_NFI + 'nfi.json').then(r => r.ok ? r.json() : null).catch(() => null)])
   .then(([meta, rasters, dem, models, ...rest]) => {
     S.meta = meta; S.rasters = rasters; S.dem = dem; S.models = models;
     ISOS.forEach((iso, k) => { S.adm[iso] = rest[k]; });
@@ -80,7 +81,7 @@ function gridVal(g, i) { return g.mu[i] === g.NA ? null : g.mu[i] / 10; }
 /* ---------- footprint tiles (build/06): 0.5 deg binary tiles, fetched for the area in view ---------- */
 S.fp = {index: null, tiles: new Map(), img: {}};
 function fpIndex() { if (!S.fp._idx) S.fp._idx = getJSON('fp_index.json').then(j => { S.fp.index = j; render(); }); return S.fp.index; }
-function loadImg(store, file) { if (!store[file]) { const im = new Image(); im.onload = () => { im._ok = true; render(); }; im.src = D + file; store[file] = im; } return store[file]; }
+function loadImg(store, file) { if (!store[file]) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { im._ok = true; render(); }; im.src = D + file; store[file] = im; } return store[file]; }
 function fpVisibleTiles() {
   const I = S.fp.index, b = FB.map.getBounds(); if (!I) return [];
   const T = I.tile_deg, out = [];
