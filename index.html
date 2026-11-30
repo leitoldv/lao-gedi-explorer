@@ -56,13 +56,13 @@ footer{color:var(--muted);font-size:.8rem;margin-top:28px}
 <main>
 <p class="eyebrow">Regional workshop · Vientiane · 8 December 2026</p>
 <h1>GEDI biomass in Laos and neighboring countries</h1>
-<p class="lede">NASA's <a href="https://gedi.umd.edu/">GEDI</a> lidar measures forest structure from the International Space Station; its L4A product turns each 25 m footprint into an aboveground biomass density (AGBD) estimate. Version 3 refitted the biomass models. Here you can see what changed, compare both versions with Lao field plots, and download every footprint.</p>
+<p class="lede">NASA's <a href="https://gedi.umd.edu/">GEDI</a> lidar measures forest structure from the International Space Station; its L4A product turns each 25 m footprint into an aboveground biomass density (AGBD) estimate. Version 3 refitted the biomass models. Here you can see how the two versions differ, compare both with Lao field plots, and download every footprint.</p>
 
 <div class="cards">
   <div class="card">
     <span class="num">1 · LOOK</span>
     <h2>Map explorer</h2>
-    <p>Interactive map of V2.1, V3 and the change, for Laos, Cambodia, Thailand and Vietnam: 1 km and 9 km grids and individual footprints. No login, runs in any browser.</p>
+    <p>Interactive map for Laos, Cambodia, Thailand and Vietnam: every GEDI footprint (V3, V2.1, their difference, canopy height, model stratum), 1 km grids including NASA's L4B product, and tree cover, elevation and slope. No login, runs in any browser.</p>
     <div class="btns"><a class="btn primary" href="explorer/">Open the explorer</a></div>
   </div>
   <div class="card">
@@ -176,12 +176,12 @@ wget -q https://leitoldv.github.io/lao-gedi-explorer/notebook/00_setup_check.ipy
     <li><b>Python</b>: <code>geopandas.read_parquet("LAO_GEDI_L4A_V3_footprints.parquet")</code>, or <code>pandas.read_parquet(...)</code> for the table only.</li>
     <li><b>R</b>: <code>arrow::read_parquet("LAO_GEDI_L4A_V3_footprints.parquet")</code>, or <code>sfarrow::st_read_parquet()</code> for an sf object.</li>
   </ul>
-  <p>The grid layers in the explorer are simple means of the footprints in each cell, for display only. They are not statistical estimates of mean biomass (such as GEDI L4B), so they are not offered for download.</p>
+  <p>The explorer's own 1 km V3 and V2.1 grids are simple means of the footprints in each cell, for display only. They are not statistical estimates of mean biomass, so they are not offered for download. For gridded estimates with standard errors, use the official <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4b-gridded-biomass-v2-1-2299-2.1">GEDI L4B</a> product, also shown in the explorer.</p>
 </section>
 
 <footer>
   Data: GEDI L4A Footprint Level Aboveground Biomass Density, <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v2-1-2056-2.1">Version 2.1</a> (Dubayah et al., ORNL DAAC, doi:10.3334/ORNLDAAC/2056) and <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v3-2508-3">Version 3</a> (ORNL DAAC) ·
-  GEDI mission: <a href="https://gedi.umd.edu/">gedi.umd.edu</a> · Hansen et al. (2013) Global Forest Change v1.8 · Boundaries: geoBoundaries (CC BY 4.0). Basemaps: Esri.
+  GEDI mission: <a href="https://gedi.umd.edu/">gedi.umd.edu</a> · GEDI L4B V2.1 (Dubayah et al., ORNL DAAC, doi:10.3334/ORNLDAAC/2299) · Hansen et al. (2013) Global Forest Change v1.8 · Elevation and slope: Copernicus DEM GLO-30 (ESA) · Boundaries: geoBoundaries (CC BY 4.0). Basemaps: Esri.
 </footer>
 </main>
 </body>
