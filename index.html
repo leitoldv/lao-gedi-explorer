@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEDI Biomass Workshop</title>
+<meta name="description" content="GEDI L4A V2.1 vs V3 aboveground biomass for Laos, Cambodia, Thailand and Vietnam: map explorer, hands-on notebook and footprint data downloads.">
+<style>
+:root{
+  --bg:#f5f7f3; --panel:#ffffff; --fg:#17211b; --muted:#56635a; --line:#dbe2d8; --accent:#1d6b45; --accent-ink:#ffffff;
+  --v3:#e3652a; --v2:#5f6b63; --warn-bg:#fdf1e9;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101512; --panel:#161d18; --fg:#e3e9e4; --muted:#9aa69d; --line:#2a342d; --accent:#62c08f; --accent-ink:#0d1a12;
+  --v3:#f07a44; --v2:#a8b3ab; --warn-bg:#2a1f18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101512; --panel:#161d18; --fg:#e3e9e4; --muted:#9aa69d; --line:#2a342d; --accent:#62c08f; --accent-ink:#0d1a12;
+  --v3:#f07a44; --v2:#a8b3ab; --warn-bg:#2a1f18; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--f-body)}
+main{max-width:960px;margin:0 auto;padding:28px 16px 56px}
+a{color:var(--accent)}
+.eyebrow{font:500 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font:700 clamp(1.6rem,4vw,2.3rem)/1.15 var(--f-display);margin:6px 0 10px}
+h2{font:600 1.3rem/1.2 var(--f-display);margin:0 0 6px}
+h3{font:600 1rem var(--f-display);margin:18px 0 6px}
+.lede{color:var(--muted);max-width:62ch;margin:0 0 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:34px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;color:var(--muted);font-size:.92rem}
+.card .num{font:600 .75rem var(--f-mono);color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.btn{display:inline-block;padding:7px 13px;border-radius:8px;font-weight:600;font-size:.9rem;text-decoration:none;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{color:var(--accent);background:transparent}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font:.86em var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre{font:.82rem/1.5 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto}
+ol,ul{padding-left:1.3em} li{margin:3px 0}
+.note{background:var(--warn-bg);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.v3{color:var(--v3);font-weight:600} .v2{color:var(--v2);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.two>div,.card,section{min-width:0}
+code{overflow-wrap:anywhere}
+footer{color:var(--muted);font-size:.8rem;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Regional workshop · Vientiane · 8 December 2026</p>
+<h1>GEDI biomass in Laos and neighboring countries</h1>
+<p class="lede">NASA's <a href="https://gedi.umd.edu/">GEDI</a> lidar measures forest structure from the International Space Station; its L4A product turns each 25 m footprint into an aboveground biomass density (AGBD) estimate. Version 3 refitted the biomass models. Here you can see what changed, compare both versions with Lao field plots, and download every footprint.</p>
+
+<div class="cards">
+  <div class="card">
+    <span class="num">1 · LOOK</span>
+    <h2>Map explorer</h2>
+    <p>Interactive map of V2.1, V3 and the change, for Laos, Cambodia, Thailand and Vietnam: 1 km and 9 km grids and individual footprints. No login, runs in any browser.</p>
+    <div class="btns"><a class="btn primary" href="explorer/">Open the explorer</a></div>
+  </div>
+  <div class="card">
+    <span class="num">2 · DO</span>
+    <h2>Hands-on notebook</h2>
+    <p>Python notebook (30 min): does V3 agree better with Lao NFI plots? Runs in Google Colab or SEPAL. You need the file <code>workshop_nfi_data.zip</code> from the organisers.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://colab.research.google.com/github/leitoldv/lao-gedi-explorer/blob/main/notebook/LAO_GEDI_handson.ipynb">Open in Colab</a>
+      <a class="btn ghost" href="notebook/LAO_GEDI_handson.ipynb" download>Download .ipynb</a>
+    </div>
+  </div>
+  <div class="card">
+    <span class="num">3 · KEEP</span>
+    <h2>Footprint data</h2>
+    <p>Every quality-filtered GEDI L4A footprint, V3 and V2.1, with <code>agbd</code> and <code>agbd_se</code>, as GeoParquet: one file per country and version.</p>
+    <div class="btns"><a class="btn primary" href="#data">Go to downloads</a></div>
+  </div>
+</div>
+
+<section id="notebook">
+  <h2>Running the notebook</h2>
+  <div class="two">
+    <div>
+      <h3>Google Colab (needs a Google account)</h3>
+      <ol>
+        <li>Click <b>Open in Colab</b> above and sign in with your Google account.</li>
+        <li>Choose <b>Runtime → Run all</b>. If Colab warns that the notebook is not authored by Google, click <b>Run anyway</b>.</li>
+        <li>The first cell installs the map package and downloads the public data (about 1 minute). When it shows <b>Choose files</b>, pick <code>workshop_nfi_data.zip</code>.</li>
+        <li>Scroll down and follow tasks A to D.</li>
+      </ol>
+      <p>Not sure your setup works? Run the 1-minute <a href="https://colab.research.google.com/github/leitoldv/lao-gedi-explorer/blob/main/notebook/00_setup_check.ipynb">setup check in Colab</a> first.</p>
+    </div>
+    <div>
+      <h3>SEPAL (needs a SEPAL account with resources)</h3>
+      <ol>
+        <li>Start <b>JupyterLab</b> from the Apps menu (wrench icon).</li>
+        <li>Open a terminal (<b>File → New → Terminal</b>) and run:
+<pre>mkdir -p ~/gedi && cd ~/gedi
+wget -q https://leitoldv.github.io/lao-gedi-explorer/notebook/LAO_GEDI_handson.ipynb
+wget -q https://leitoldv.github.io/lao-gedi-explorer/notebook/00_setup_check.ipynb</pre></li>
+        <li>In the file browser, open the <code>gedi</code> folder and upload <code>workshop_nfi_data.zip</code> into it (up-arrow icon).</li>
+        <li>Open <code>LAO_GEDI_handson.ipynb</code> and choose <b>Run → Run All Cells</b>.</li>
+      </ol>
+      <p>If the map doesn't appear, run <code>00_setup_check.ipynb</code> and see the <a href="https://github.com/leitoldv/lao-gedi-explorer/blob/main/notebook/SEPAL_SETUP.md">SEPAL setup notes</a>.</p>
+    </div>
+  </div>
+  <p class="note">The Lao NFI plot data were shared by the Department of Forestry for this workshop only. They are not on this website: you get them as <code>workshop_nfi_data.zip</code> from the organisers. Please do not redistribute them.</p>
+</section>
+
+<section id="data">
+  <h2>Download GEDI footprints</h2>
+  <p>One GeoParquet file per country and version. Each row is one GEDI footprint (25 m diameter) that passed the quality filters below. Join the two versions on <code>shot_number</code> to compare the same shot.</p>
+  <p>Product descriptions on NASA Earthdata (variables, algorithm documents, user guides): <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v2-1-2056-2.1">GEDI L4A Version 2.1</a> · <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v3-2508-3">GEDI L4A Version 3</a>.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Country</th><th>Version</th><th class="n">Footprints</th><th class="n">Size</th><th>File</th></tr></thead>
+    <tbody><tr><td>Laos</td><td>V3</td><td class="n">8,064,933</td><td class="n">456 MB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/LAO_GEDI_L4A_V3_footprints.parquet">LAO_GEDI_L4A_V3_footprints.parquet</a></td></tr>
+<tr><td>Laos</td><td>V2.1</td><td class="n">7,727,184</td><td class="n">439 MB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/LAO_GEDI_L4A_V2_footprints.parquet">LAO_GEDI_L4A_V2_footprints.parquet</a></td></tr>
+<tr><td>Cambodia</td><td>V3</td><td class="n">6,289,271</td><td class="n">335 MB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/KHM_GEDI_L4A_V3_footprints.parquet">KHM_GEDI_L4A_V3_footprints.parquet</a></td></tr>
+<tr><td>Cambodia</td><td>V2.1</td><td class="n">5,151,800</td><td class="n">279 MB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/KHM_GEDI_L4A_V2_footprints.parquet">KHM_GEDI_L4A_V2_footprints.parquet</a></td></tr>
+<tr><td>Thailand</td><td>V3</td><td class="n">22,420,603</td><td class="n">1.22 GB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/THA_GEDI_L4A_V3_footprints.parquet">THA_GEDI_L4A_V3_footprints.parquet</a></td></tr>
+<tr><td>Thailand</td><td>V2.1</td><td class="n">20,007,738</td><td class="n">1.10 GB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/THA_GEDI_L4A_V2_footprints.parquet">THA_GEDI_L4A_V2_footprints.parquet</a></td></tr>
+<tr><td>Vietnam</td><td>V3</td><td class="n">8,358,735</td><td class="n">468 MB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/VNM_GEDI_L4A_V3_footprints.parquet">VNM_GEDI_L4A_V3_footprints.parquet</a></td></tr>
+<tr><td>Vietnam</td><td>V2.1</td><td class="n">6,953,851</td><td class="n">397 MB</td><td><a href="https://github.com/leitoldv/lao-gedi-explorer/releases/download/data-v1/VNM_GEDI_L4A_V2_footprints.parquet">VNM_GEDI_L4A_V2_footprints.parquet</a></td></tr></tbody>
+  </table></div>
+
+  <h3>Columns</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>shot_number</code></td><td>GEDI shot identifier (the same shot has the same number in V2.1 and V3)</td></tr>
+      <tr><td><code>lon</code>, <code>lat</code>, <code>geometry</code></td><td>Footprint centre (lowest mode), WGS84 degrees; <code>geometry</code> is the same point for GIS software</td></tr>
+      <tr><td><code>delta_time</code>, <code>year</code></td><td>Acquisition time (seconds since 2018-01-01 UTC) and year</td></tr>
+      <tr><td><code>beam_type</code></td><td><code>power</code> or <code>coverage</code> beam</td></tr>
+      <tr><td><code>elev_lowestmode</code></td><td>Ground elevation of the lowest mode (m)</td></tr>
+      <tr><td><code>rh_10</code> … <code>rh_98</code></td><td>Relative heights: height (m) above ground below which 10, 25, 50, 75, 98% of the returned energy lies; <code>rh_98</code> ≈ canopy top</td></tr>
+      <tr><td><code>agbd</code></td><td>Aboveground biomass density (Mg/ha) predicted for the footprint</td></tr>
+      <tr><td><code>agbd_se</code></td><td>Standard error of <code>agbd</code> (Mg/ha), as reported by L4A. Note: in both versions it is almost constant within a model stratum (in Laos ≈17 Mg/ha for <code>EBT_SAs</code> whatever the <code>agbd</code>). Read the L4A user guide before using it as a per-footprint uncertainty.</td></tr>
+      <tr><td><code>predict_stratum</code></td><td>L4A model stratum (plant functional type × world region) whose model was used, e.g. <code>EBT_SAs</code></td></tr>
+      <tr><td><code>pft_class</code></td><td>Plant functional type (MODIS-based): 1 evergreen needleleaf, 2 evergreen broadleaf, 4 deciduous broadleaf, 5 shrub, 6 grass, 11 urban…</td></tr>
+      <tr><td><code>treecover2020</code></td><td>Tree canopy cover 2020 at the footprint (%): Hansen/UMD Global Forest Change v1.8 tree cover 2000 with 2001–2020 loss set to 0. Added for this workshop, for forest masking.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Quality filters already applied</h3>
+  <div class="two">
+    <div>
+      <p class="v2">Version 2.1 · <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v2-1-2056-2.1" style="font-weight:400">product page</a></p>
+      <ul>
+        <li>L2A algorithm ran (<code>rx_algrunflag</code> = 1, <code>zcross</code> &gt; 0, <code>toploc</code> &gt; 0), <code>surface_flag</code> = 1, L2 quality flag = 1</li>
+        <li>Beam sensitivity &gt; 0.95; &gt; 0.98 for tropical evergreen broadleaf forest</li>
+        <li>Land shots only; highest return &lt; 150 m above the DEM; RH100 &lt; 120 m</li>
+        <li>Degraded-pointing and degraded-trajectory periods removed; known bad granules removed</li>
+        <li>Leaf-off shots removed (VIIRS phenology), except strata modelled from RH98 only</li>
+        <li>0 ≤ <code>agbd</code> &lt; 2500; footprints with urban proportion ≥ 50% removed (as in V3)</li>
+      </ul>
+    </div>
+    <div>
+      <p class="v3">Version 3 · <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v3-2508-3" style="font-weight:400">product page</a></p>
+      <ul>
+        <li><code>l4a_quality_flag_rel3</code> = 1</li>
+        <li><code>elev_highestreturn_outlier_flag</code> = 0</li>
+        <li><code>degrade_include_flag</code> = true</li>
+      </ul>
+      <p>V3's quality flag already includes sensitivity and other checks, so fewer separate filters are needed. All beams are kept in both versions.</p>
+    </div>
+  </div>
+
+  <h3>Opening the files</h3>
+  <ul>
+    <li><b>QGIS</b> (3.34 or newer): drag the <code>.parquet</code> file onto the map. Several million points draw slowly: zoom in first or filter with <code>"treecover2020" &gt;= 30</code>.</li>
+    <li><b>Python</b>: <code>geopandas.read_parquet("LAO_GEDI_L4A_V3_footprints.parquet")</code>, or <code>pandas.read_parquet(...)</code> for the table only.</li>
+    <li><b>R</b>: <code>arrow::read_parquet("LAO_GEDI_L4A_V3_footprints.parquet")</code>, or <code>sfarrow::st_read_parquet()</code> for an sf object.</li>
+  </ul>
+  <p>The grid layers in the explorer are simple means of the footprints in each cell, for display only. They are not statistical estimates of mean biomass (such as GEDI L4B), so they are not offered for download.</p>
+</section>
+
+<footer>
+  Data: GEDI L4A Footprint Level Aboveground Biomass Density, <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v2-1-2056-2.1">Version 2.1</a> (Dubayah et al., ORNL DAAC, doi:10.3334/ORNLDAAC/2056) and <a href="https://www.earthdata.nasa.gov/data/catalog/ornl-cloud-gedi-l4a-agb-density-v3-2508-3">Version 3</a> (ORNL DAAC) ·
+  GEDI mission: <a href="https://gedi.umd.edu/">gedi.umd.edu</a> · Hansen et al. (2013) Global Forest Change v1.8 · Boundaries: geoBoundaries (CC BY 4.0). Basemaps: Esri.
+</footer>
+</main>
+</body>
+</html>
