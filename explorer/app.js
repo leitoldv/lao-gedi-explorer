@@ -4,7 +4,8 @@
    and the plot comparison panel are enabled. */
 (() => {
 const D = window.EXPLORER_DATA || 'data/';   // the NFI lite package points this at the public site
-const D_NFI = 'data/';                           // nfi.json is always local (private builds only)
+const D_NFI = 'data/';
+const DATA_V = '20261201f';                      // bump when nfi.json changes, so browsers do not reuse an old copy                           // nfi.json is always local (private builds only)
 const NAMES = {LAO: 'Laos', KHM: 'Cambodia', THA: 'Thailand', VNM: 'Vietnam', ALL: 'All four countries'};
 const ISOS = ['LAO', 'KHM', 'THA', 'VNM'];
 const VIEWS = {LAO: [18.2, 103.8, 6.6], KHM: [12.6, 104.9, 7.3], THA: [13.2, 101.0, 6], VNM: [16.0, 106.3, 6], ALL: [14.6, 103.4, 5.6]}; // lat, lon, Leaflet zoom
@@ -47,7 +48,7 @@ const S = {country: 'LAO', layer: 'fpd', mask: 0, basemap: 'light', zoom: VIEWS.
 /* ---------- data ---------- */
 const getJSON = (f, optional) => fetch(D + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); }).catch(e => { if (optional) return null; throw e; });
 const FB = initMap();
-Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', true), getJSON('models.json', true), ...ISOS.map(i => getJSON(`adm1_${i}.geojson`)), fetch(D_NFI + 'nfi.json').then(r => r.ok ? r.json() : null).catch(() => null)])
+Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', true), getJSON('models.json', true), ...ISOS.map(i => getJSON(`adm1_${i}.geojson`)), fetch(D_NFI + 'nfi.json?v=' + DATA_V, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null)])
   .then(([meta, rasters, dem, models, ...rest]) => {
     S.meta = meta; S.rasters = rasters; S.dem = dem; S.models = models;
     ISOS.forEach((iso, k) => { S.adm[iso] = rest[k]; });
@@ -138,7 +139,7 @@ function tooltip({object, layer}) {
   if (id === 'fp') { const o = object, NA = o.NA, a3 = o.a3 === NA ? null : o.a3 / 10, a2 = o.a2 === NA ? null : o.a2 / 10, p = PFT_BY[o.st];
     return {html: `<b>V3 ${fmt(a3, 1)} · V2.1 ${fmt(a2, 1)} Mg/ha</b>${a3 != null && a2 != null ? ` (difference ${sgn(a3 - a2, 1)})` : ''}<br>`
       + `${day2date(o.day)} · RH98 ${fmt(o.h10 === NA ? null : o.h10 / 10, 1)} m · ${p ? `${p.name} (${p.k}) model` : 'other model'}<br><span style="opacity:.7">one 25 m footprint · tree cover ${o.tc}%</span>`}; }
-  if (id === 'nfi') return {html: `<b>NFI plot ${object.plot_id}</b> · ${object.province}<br>Field AGB ${fmt(object.agb_plot, 1)} Mg/ha · ${object.dominant_lc}`};
+  if (id === 'nfi') return {html: `<b>NFI plot ${object.plot_id}</b> · ${object.province}<br>Field AGB ${fmt(object.agb_plot, 1)} Mg/ha<br>mostly ${lcLabel(object.dominant_lc)}`};
   if (id === 'adm1') { const p = object.properties; return {html: `<b>${p.name}</b><br>V2.1 ${fmt(p['v2_agbd_' + t], 1)} · V3 ${fmt(p['v3_agbd_' + t], 1)} Mg/ha<br>same footprints: difference ${sgn(p['m_pct_' + t], 1, '%')}`}; }
   return null;
 }
@@ -256,17 +257,31 @@ function provPanel() {
   $('clearSel').onclick = () => { S.prov = null; render(); provPanel(); };
   summary();
 }
+/* DOF land-cover code -> name, from nfi.json (private builds) */
+const lcName = c => (S.nfi && S.nfi.lc_key && S.nfi.lc_key[c]) ? S.nfi.lc_key[c].name : null;
+const lcLabel = c => lcName(c) ? `${lcName(c)} (${c})` : c;
+const FOREST_LC = ['EG', 'MD', 'DD', 'CF', 'MCB'];   // as build/03 (lc_codes.csv forest = yes)
+const lcForest = c => (S.nfi && S.nfi.lc_key && S.nfi.lc_key[c]) ? S.nfi.lc_key[c].forest : FOREST_LC.includes(c);
+/* the plot's land-cover records ("MD 99.4 (75%); RV 10.4 (25%)") as a small table with DOF names */
+function lcTable(rec) {
+  const rows = String(rec || '').split('; ').map(x => x.match(/^(\S+) ([\d.]+) \((\d+)%\)$/)).filter(Boolean);
+  if (!rows.length) return `<p style="font-size:.8rem">Land-cover records: ${rec || '–'}</p>`;
+  return `<h3>Land cover in the plot (DOF classes)</h3><table class="tbl stat lc"><thead><tr><th>Class</th><th>Share</th><th>AGB</th></tr></thead><tbody>
+    ${rows.map(([, c, agb, pct]) =>
+      `<tr><td>${lcLabel(c)}${lcForest(c) ? '' : ' <span class="muted">· non-forest</span>'}</td><td>${pct}%</td><td>${fmt(+agb, 1)}</td></tr>`).join('')}</tbody></table>
+    <p class="muted" style="font-size:.78rem">Share of the plot's measured area and AGB (Mg/ha) per class. Forest AGB uses forest classes only (EG, MD, DD, CF, MCB).</p>`;
+}
 function plotPanel() {
   const p = S.plot, t = S.mask; summary(); if (!p) { $('detail').innerHTML = ''; return; }
   const sh = (S.nfi.shots[String(p.plot_id)] || []).filter(s => s[5] >= t);
-  $('detail').innerHTML = `<h2>NFI plot ${p.plot_id}</h2><p class="muted">${p.province} · dominant ${p.dominant_lc} · forest share ${fmt(100 * p.forest_share)}% · Mg/ha</p>
+  $('detail').innerHTML = `<h2>NFI plot ${p.plot_id}</h2><p class="muted">${p.province} · mostly ${lcLabel(p.dominant_lc)} · forest share ${fmt(100 * p.forest_share)}% · Mg/ha</p>
     ${bars([{k: 'NFI field', v: p.agb_plot, c: 'var(--nfi)'},
             {k: 'V2.1 500 m', v: p[`v2_agbd_500_${t}`], c: 'var(--v2)', hollow: true}, {k: 'V3 500 m', v: p[`v3_agbd_500_${t}`], c: 'var(--v3)'},
             {k: 'V2.1 1 km', v: p[`v2_agbd_1000_${t}`], c: 'var(--v2)', hollow: true}, {k: 'V3 1 km', v: p[`v3_agbd_1000_${t}`], c: 'var(--v3)'}])}
     <div class="kv"><span>Footprints ≤ 500 m: V2.1 / V3</span><span>${p[`v2_n_500_${t}`]} / ${p[`v3_n_500_${t}`]}</span>
     <span>Footprints ≤ 1 km: V2.1 / V3</span><span>${p[`v2_n_1000_${t}`]} / ${p[`v3_n_1000_${t}`]}</span>
     <span>Footprints using EBT model (1 km)</span><span>${fmt(100 * (p.ebt_share_1000 || 0))}%</span></div>
-    <p style="font-size:.8rem">Land-cover records: ${p.lc_records}</p>
+    ${lcTable(p.lc_records)}
     <h3>All plots: did V3 get closer to the NFI?</h3>${plotScatter()}
     <p class="muted" style="font-size:.78rem">Field AGB is the area-weighted plot mean over all land-cover sections. Footprints within 1 km are drawn on the map (${sh.length} with the current mask).</p>
     <button class="link" id="clearSel">Back to country summary</button>`;
