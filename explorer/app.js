@@ -5,7 +5,7 @@
 (() => {
 const D = window.EXPLORER_DATA || 'data/';   // the NFI lite package points this at the public site
 const D_NFI = 'data/';
-const DATA_V = '20261202a';                      // bump when any data file changes (nfi.json, PNG layers, JSON), so browsers do not reuse an old copy                           // nfi.json is always local (private builds only)
+const DATA_V = '20261202b';                      // bump when any data file changes (nfi.json, PNG layers, JSON), so browsers do not reuse an old copy                           // nfi.json is always local (private builds only)
 const NAMES = {LAO: 'Laos', KHM: 'Cambodia', THA: 'Thailand', VNM: 'Vietnam', ALL: 'All four countries'};
 const ISOS = ['LAO', 'KHM', 'THA', 'VNM'];
 const VIEWS = {LAO: [18.2, 103.8, 6.6], KHM: [12.6, 104.9, 7.3], THA: [13.2, 101.0, 6], VNM: [16.0, 106.3, 6], ALL: [14.6, 103.4, 5.6]}; // lat, lon, Leaflet zoom
@@ -14,7 +14,7 @@ const PFT = [{code: 0, k: 'EBT', name: 'Evergreen broadleaf', c: [27, 120, 55]},
              {code: 2, k: 'GSW', name: 'Grass / shrub / woodland', c: [230, 210, 110]}, {code: 3, k: 'ENT', name: 'Evergreen needleleaf', c: [94, 79, 162]}];
 const PFT_BY = Object.fromEntries(PFT.map(p => [p.code, p]));
 const VIRIDIS = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],[31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
-const TREE = [[255,255,229],[255,247,188],[254,227,144],[254,195,79],[254,152,41],[235,111,20],[203,75,2],[152,52,4],[102,37,6]]; // tree cover (YlOrBr), as build/02, 14
+const TREE = [[247,252,245],[229,245,224],[199,233,192],[161,217,155],[116,196,118],[65,171,93],[35,139,69],[0,109,44],[0,68,27]]; // tree cover (Greens), as build/02, 14
 const HEIGHT = [[255,255,229],[247,252,185],[217,240,163],[172,221,142],[119,198,121],[64,170,92],[34,131,67],[0,103,55],[0,69,41]]; // canopy height RH98 (YlGn), 0-40 m (as build/06, 14)
 /* diverging: blue = V3 lower, neutral grey = no difference, red = V3 higher */
 const DIVERGE = [[33,102,172],[103,169,207],[190,214,230],[226,226,226],[244,200,180],[226,120,90],[178,24,43]];
