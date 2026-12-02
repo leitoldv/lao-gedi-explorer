@@ -5,7 +5,7 @@
 (() => {
 const D = window.EXPLORER_DATA || 'data/';   // the NFI lite package points this at the public site
 const D_NFI = 'data/';
-const DATA_V = '20261201f';                      // bump when nfi.json changes, so browsers do not reuse an old copy                           // nfi.json is always local (private builds only)
+const DATA_V = '20261202a';                      // bump when any data file changes (nfi.json, PNG layers, JSON), so browsers do not reuse an old copy                           // nfi.json is always local (private builds only)
 const NAMES = {LAO: 'Laos', KHM: 'Cambodia', THA: 'Thailand', VNM: 'Vietnam', ALL: 'All four countries'};
 const ISOS = ['LAO', 'KHM', 'THA', 'VNM'];
 const VIEWS = {LAO: [18.2, 103.8, 6.6], KHM: [12.6, 104.9, 7.3], THA: [13.2, 101.0, 6], VNM: [16.0, 106.3, 6], ALL: [14.6, 103.4, 5.6]}; // lat, lon, Leaflet zoom
@@ -14,8 +14,8 @@ const PFT = [{code: 0, k: 'EBT', name: 'Evergreen broadleaf', c: [27, 120, 55]},
              {code: 2, k: 'GSW', name: 'Grass / shrub / woodland', c: [230, 210, 110]}, {code: 3, k: 'ENT', name: 'Evergreen needleleaf', c: [94, 79, 162]}];
 const PFT_BY = Object.fromEntries(PFT.map(p => [p.code, p]));
 const VIRIDIS = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],[31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
-const GREENS = [[247,252,245],[229,245,224],[199,233,192],[161,217,155],[116,196,118],[65,171,93],[35,139,69],[0,109,44],[0,68,27]];
-const HEIGHT = [[247,252,240],[204,235,197],[123,204,196],[43,140,190],[8,64,129]]; // canopy height RH98, 0-40 m (as build/06)
+const TREE = [[255,255,229],[255,247,188],[254,227,144],[254,195,79],[254,152,41],[235,111,20],[203,75,2],[152,52,4],[102,37,6]]; // tree cover (YlOrBr), as build/02, 14
+const HEIGHT = [[255,255,229],[247,252,185],[217,240,163],[172,221,142],[119,198,121],[64,170,92],[34,131,67],[0,103,55],[0,69,41]]; // canopy height RH98 (YlGn), 0-40 m (as build/06, 14)
 /* diverging: blue = V3 lower, neutral grey = no difference, red = V3 higher */
 const DIVERGE = [[33,102,172],[103,169,207],[190,214,230],[226,226,226],[244,200,180],[226,120,90],[178,24,43]];
 const DMAX = 50, HMAX = 40; // ends of the difference and height ramps
@@ -46,7 +46,7 @@ const S = {country: 'LAO', layer: 'fpd', mask: 0, basemap: 'light', zoom: VIEWS.
            l4b: {}, adm: {}, meta: null, rasters: null, dem: null, models: null, nfi: null, plot: null, prov: null};
 
 /* ---------- data ---------- */
-const getJSON = (f, optional) => fetch(D + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); }).catch(e => { if (optional) return null; throw e; });
+const getJSON = (f, optional) => fetch(D + f + '?v=' + DATA_V).then(r => { if (!r.ok) throw new Error(f); return r.json(); }).catch(e => { if (optional) return null; throw e; });
 const FB = initMap();
 Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', true), getJSON('models.json', true), ...ISOS.map(i => getJSON(`adm1_${i}.geojson`)), fetch(D_NFI + 'nfi.json?v=' + DATA_V, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null)])
   .then(([meta, rasters, dem, models, ...rest]) => {
@@ -82,7 +82,7 @@ function gridVal(g, i) { return g.mu[i] === g.NA ? null : g.mu[i] / 10; }
 /* ---------- footprint tiles (build/06): 0.5 deg binary tiles, fetched for the area in view ---------- */
 S.fp = {index: null, tiles: new Map(), img: {}};
 function fpIndex() { if (!S.fp._idx) S.fp._idx = getJSON('fp_index.json').then(j => { S.fp.index = j; render(); }); return S.fp.index; }
-function loadImg(store, file) { if (!store[file]) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { im._ok = true; render(); }; im.src = D + file; store[file] = im; } return store[file]; }
+function loadImg(store, file) { if (!store[file]) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { im._ok = true; render(); }; im.src = D + file + '?v=' + DATA_V; store[file] = im; } return store[file]; }
 function fpVisibleTiles() {
   const I = S.fp.index, b = FB.map.getBounds(); if (!I) return [];
   const T = I.tile_deg, out = [];
@@ -323,7 +323,7 @@ function legend() {
     else h += `${grad(VIRIDIS)}<div class="ends"><span>0</span><span>300+ Mg/ha</span></div>`;
     h += `<div class="muted">${zoomNote}</div>`;
   } else if (L0.kind === 'l4b') h += `${grad(VIRIDIS)}<div class="ends"><span>0</span><span>300+ Mg/ha</span></div><div class="muted">Official NASA product: mean and standard error by hybrid inference, 2019–2023 · forest mask not applied</div>`;
-  else if (S.layer === 'tc') h += `${grad(GREENS)}<div class="ends"><span>0</span><span>100 %</span></div>`;
+  else if (S.layer === 'tc') h += `${grad(TREE)}<div class="ends"><span>0</span><span>100 %</span></div>`;
   else if (S.dem && S.dem[S.layer]) { const R = S.dem[S.layer], P = R.palette; h += `${grad([0, 64, 128, 192, 254].map(i => P[i]))}<div class="ends"><span>${R.vmin}</span><span>${R.vmax}+ ${R.units}</span></div><div class="muted">Copernicus DEM, 30 m, averaged to ~440 m</div>`; }
   L.innerHTML = h;
 }

@@ -13,7 +13,7 @@
  ],
  "treecover": {
   "file": "treecover.png",
-  "cmap": "Greens",
+  "cmap": "YlOrBr",
   "vmin": 0,
   "vmax": 100,
   "units": "%",
