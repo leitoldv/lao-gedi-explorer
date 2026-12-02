@@ -4,7 +4,7 @@
    and the plot comparison panel are enabled. */
 (() => {
 const D = window.EXPLORER_DATA || 'data/';   // the NFI lite package points this at the public site
-const D_NFI = 'data/';
+const D_NFI = 'data/';                          // nfi.json is local (private builds); the single-file build sets window.NFI_DATA instead
 const DATA_V = '20261202b';                      // bump when any data file changes (nfi.json, PNG layers, JSON), so browsers do not reuse an old copy                           // nfi.json is always local (private builds only)
 const NAMES = {LAO: 'Laos', KHM: 'Cambodia', THA: 'Thailand', VNM: 'Vietnam', ALL: 'All four countries'};
 const ISOS = ['LAO', 'KHM', 'THA', 'VNM'];
@@ -48,7 +48,7 @@ const S = {country: 'LAO', layer: 'fp3', mask: 0, basemap: 'light', zoom: VIEWS.
 /* ---------- data ---------- */
 const getJSON = (f, optional) => fetch(D + f + '?v=' + DATA_V).then(r => { if (!r.ok) throw new Error(f); return r.json(); }).catch(e => { if (optional) return null; throw e; });
 const FB = initMap();
-Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', true), getJSON('models.json', true), ...ISOS.map(i => getJSON(`adm1_${i}.geojson`)), fetch(D_NFI + 'nfi.json?v=' + DATA_V, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null)])
+Promise.all([getJSON('meta.json'), getJSON('rasters.json'), getJSON('dem.json', true), getJSON('models.json', true), ...ISOS.map(i => getJSON(`adm1_${i}.geojson`)), (window.NFI_DATA ? Promise.resolve(window.NFI_DATA) : fetch(D_NFI + 'nfi.json?v=' + DATA_V, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null))])
   .then(([meta, rasters, dem, models, ...rest]) => {
     S.meta = meta; S.rasters = rasters; S.dem = dem; S.models = models;
     ISOS.forEach((iso, k) => { S.adm[iso] = rest[k]; });
