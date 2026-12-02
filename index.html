@@ -50,11 +50,27 @@ ol,ul{padding-left:1.3em} li{margin:3px 0}
 .two>div,.card,section{min-width:0}
 code{overflow-wrap:anywhere}
 footer{color:var(--muted);font-size:.8rem;margin-top:28px}
+.banner{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin-bottom:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:14px}
+.logos{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.logos a{display:flex;align-items:center}
+.logos img{display:block;width:auto}
+.logos .gedi{height:46px} .logos .umd{height:30px}
+.logos .sep{width:1px;height:32px;background:#dbe2d8}
+@media (max-width:480px){.logos{gap:10px;padding:6px 10px;max-width:100%}.logos .gedi{height:32px}.logos .umd{height:21px}.logos .sep{height:24px}}
 </style>
 </head>
 <body>
 <main>
-<p class="eyebrow">Regional workshop · Vientiane · 8 December 2026</p>
+<img class="banner" src="assets/workshop_banner.jpg" alt="Biomass estimation from space-based data for MRV and GHG reporting: Global Forest Resources Assessment regional technical workshop, 7-10 December 2026, Vientiane, Lao People's Democratic Republic (FAO)">
+<div class="topbar">
+  <p class="eyebrow">GEDI session · Vientiane · 8 December 2026</p>
+  <div class="logos">
+    <a href="https://gedi.umd.edu/" title="NASA GEDI mission"><img class="gedi" src="assets/gedi_nasa.png" alt="NASA GEDI Ecosystem Lidar"></a>
+    <span class="sep" aria-hidden="true"></span>
+    <a href="https://umd.edu/" title="University of Maryland"><img class="umd" src="assets/umd_globe.png" alt="University of Maryland"></a>
+  </div>
+</div>
 <h1>GEDI biomass in Laos and neighboring countries</h1>
 <p class="lede">NASA's <a href="https://gedi.umd.edu/">GEDI</a> lidar measures forest structure from the International Space Station; its L4A product turns each 25 m footprint into an aboveground biomass density (AGBD) estimate. Version 3 refitted the biomass models. Here you can see how the two versions differ, compare both with Lao field plots, and download every footprint.</p>
 
