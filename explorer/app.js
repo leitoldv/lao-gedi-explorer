@@ -42,7 +42,7 @@ const LAYERS = {
   none: {kind: 'none', title: 'Boundaries only'}};
 const FP_ZOOM = 11, FP_MAX_TILES = 16, FP_CACHE = 48;
 
-const S = {country: 'LAO', layer: 'fpd', mask: 0, basemap: 'light', zoom: VIEWS.LAO[2],
+const S = {country: 'LAO', layer: 'fp3', mask: 0, basemap: 'light', zoom: VIEWS.LAO[2],
            l4b: {}, adm: {}, meta: null, rasters: null, dem: null, models: null, nfi: null, plot: null, prov: null};
 
 /* ---------- data ---------- */
