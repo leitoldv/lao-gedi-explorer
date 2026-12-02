@@ -35,9 +35,9 @@ Open **`00_setup_check.ipynb`** → **Run → Run All Cells**. You should see:
 
 | # | You should see | If not |
 |---|---|---|
-| 1 | a version table with **OK** in every row (the first run installs the map package, ~30 s) | do step 6 |
+| 1 | a version table with **OK** in every row (nothing to install) | do step 6 |
 | 2 | a **slider** whose number changes when you drag it | widgets don't work in this JupyterLab: reload the page once; if still not, note it |
-| 3 | a small **map** of Laos with three dots | reload the browser page once (a newly installed widget library needs it); else step 6 |
+| 3 | a small **map** of Laos with three white dots | check the internet connection (the map loads Leaflet and the basemap online); reload the page once |
 | 4 | a small **bar chart** | step 6 |
 
 ## 6. Only if step 5 failed: a separate environment
@@ -45,18 +45,18 @@ SEPAL recommends **uv** environments:
 ```
 uv venv ~/envs/gedi --python 3.12
 source ~/envs/gedi/bin/activate
-uv pip install pandas pyarrow geopandas matplotlib ipywidgets lonboard==0.17.0 ipykernel
+uv pip install pandas pyarrow geopandas matplotlib ipywidgets ipykernel
 python -m ipykernel install --user --name gedi --display-name "GEDI hands-on"
 ```
 Then **Kernel → Change Kernel… → GEDI hands-on** and rerun the check.
 
 ## 7. Run the hands-on notebook
 Open **`LAO_GEDI_handson.ipynb`** → **Run → Run All Cells**. The first cell downloads the public data and unpacks the NFI zip (under a minute). Check:
-- **Task A:** the map shows footprints and white NFI dots; the *Colour by* buttons recolour them.
-- **Task B:** choosing a plot flies the map to it; **Reveal** draws two charts.
+- **Task A:** the map shows footprints and white NFI dots; the buttons at the top right of the map recolour them.
+- **Task B:** choosing a plot shows a zoomed map of it; **Reveal** draws two charts.
 - **Tasks C and D** show charts and tables.
 
 ## For the workshop
 - Participants with SEPAL follow steps 3–7; others use **Google Colab** (link on the website).
-- Ask the SEPAL presenters whether participants' accounts already have resources, and whether lonboard can be preinstalled.
+- Ask the SEPAL presenters whether participants' accounts already have resources.
 - Back-up: the map explorer needs no account; run the notebook from your own laptop on the projector.
