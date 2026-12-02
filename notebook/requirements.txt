@@ -4,5 +4,5 @@ pyarrow>=14
 geopandas>=0.14
 matplotlib>=3.8
 ipywidgets>=7.6
-lonboard==0.13.0
+lonboard==0.17.0
 ipykernel

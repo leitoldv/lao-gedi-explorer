@@ -45,7 +45,7 @@ SEPAL recommends **uv** environments:
 ```
 uv venv ~/envs/gedi --python 3.12
 source ~/envs/gedi/bin/activate
-uv pip install pandas pyarrow geopandas matplotlib ipywidgets lonboard==0.13.0 ipykernel
+uv pip install pandas pyarrow geopandas matplotlib ipywidgets lonboard==0.17.0 ipykernel
 python -m ipykernel install --user --name gedi --display-name "GEDI hands-on"
 ```
 Then **Kernel → Change Kernel… → GEDI hands-on** and rerun the check.
