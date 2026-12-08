@@ -1,6 +1,6 @@
 # Python packages for the GEDI hands-on notebook (tested on MAAP with these versions, Nov 2026)
 pandas>=2.0
-pyarrow>=14
+pyarrow>=14     # with NumPy 1.x (e.g. SEPAL system Python) use pyarrow<26
 geopandas>=0.14
 matplotlib>=3.8
 ipywidgets>=7.6
